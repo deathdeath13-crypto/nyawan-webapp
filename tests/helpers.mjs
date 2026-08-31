@@ -1,0 +1,1 @@
+import fs from 'node:fs';import {fileURLToPath} from 'node:url';import path from 'node:path';export const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');export const data=JSON.parse(fs.readFileSync(path.join(root,'data/nyawan_conversation_data.json'),'utf8'));

@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {data} from './helpers.mjs';import {Animator} from '../src/animation.js';
+test('会話DBの統計と必須構造',()=>{assert.equal(data.topics.length,495);assert.ok(data.meta.stats.topic_response_count>=5476);assert.ok(data.meta.stats.trigger_count>=931);const ids=new Set;for(const t of data.topics){assert.ok(t.id&&t.title);assert.equal(typeof t.priority,'number');assert.ok(t.triggers.length);assert.ok(t.responses.length);assert.ok(t.triggers.every(Boolean));assert.ok(!ids.has(t.id));ids.add(t.id);}});
+test('safetyは一般topicより高優先度',()=>assert.ok(Math.min(...data.safety.map(s=>s.priority))>Math.max(...data.topics.map(t=>t.priority))));
+test('未知animation名の指定でもクラッシュしない',()=>{const body={dataset:{}};const old=globalThis.document;globalThis.document={body};const a=Object.create(Animator.prototype);a.set('unknown_action');assert.equal(body.dataset.animation,'idle');globalThis.document=old;});

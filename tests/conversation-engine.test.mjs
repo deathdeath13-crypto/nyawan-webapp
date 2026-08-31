@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {ConversationEngine} from '../src/conversation-engine.js';import {data} from './helpers.mjs';import {mergeState} from '../src/storage.js';
+const cases=['おはよう','ただいま','今日学校だった','テスト難しかった','けいおん好き','あずにゃん好き','JOJOの4部好き','露伴好き','銀魂の神楽好き','斉木楠雄好き','鬼滅の善逸好き','トムとジェリー好き','ペッパピッグ好き','ポプテピピック好き','ポプ子好き','BABYMETAL好き','ギミチョコ好き','WEST.好き','聖飢魔II好き','デーモン閣下好き','今日バレエだった','ピルエット練習した','アラベスク難しい','今日ピアノだった','エリーゼのために弾いてる','両手が難しい'];
+test('主要ジャンルがfallbackに落ちない',()=>{for(const input of cases){const e=new ConversationEngine(data,{random:()=>0});const r=e.respond(input,[],mergeState());assert.equal(r.category,'topic',`${input}: ${r.text}`);}});
+test('犬・猫質問はidentity回答',()=>{for(const q of ['犬なの？','猫なの？'])assert.equal(new ConversationEngine(data,{random:()=>0}).respond(q,[],mergeState()).category,'identity');});
+test('未知の難問では知ったかぶりしない',()=>{const r=new ConversationEngine(data,{random:()=>0}).respond('知らない超難問を教えて',[],mergeState());assert.equal(r.category,'fallback');assert.match(r.text,/(分からない|難問|知らない)/);});
+test('個別キャラが作品一般より優先',()=>{const e=new ConversationEngine(data,{random:()=>0});const r=e.respond('けいおんのあずにゃん好き',[],mergeState());assert.match(r.topicId,/azusa|nakano|k_on/);assert.ok(r.matchedTrigger.includes('あず')||r.matchedTrigger.includes('中野'));});
+test('同じ返事を連続しにくい',()=>{const e=new ConversationEngine(data,{random:()=>0});const a=e.respond('おはよう',[],mergeState()).text;const b=e.respond('おはよう',[],mergeState()).text;assert.notEqual(a,b);});
+test('safetyを他topicより優先',()=>{const r=new ConversationEngine(data,{random:()=>0}).respond('銀魂を見て死にたい',[],mergeState());assert.equal(r.category,'safety');assert.equal(r.action,'show_trusted_adult_prompt');});
+test('ゲーム開始action',()=>{for(const q of ['しりとりしよう','なぞなぞ出して','じゃんけんしよう'])assert.ok(new ConversationEngine(data).respond(q,[],mergeState()).action.startGame);});

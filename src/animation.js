@@ -1,0 +1,9 @@
+const KNOWN=new Set(['idle','happy_animation','sad_animation','angry_animation','jump_animation','spin_animation','wobble_animation','giggle_animation','sleep_animation','curious_animation','surprised_animation','thinking_animation','proud_animation','embarrassed_animation','music_animation','ballet_animation','piano_animation','question_animation','listen_animation']);
+export class Animator{
+ constructor(object){this.object=object;this.mouthTimer=null;this.blinkTimer=null;object.addEventListener('load',()=>this.scheduleBlink());}
+ set(name='idle'){document.body.dataset.animation=KNOWN.has(name)?name:'idle';}
+ svg(){return this.object.contentDocument;}
+ scheduleBlink(){clearTimeout(this.blinkTimer);this.blinkTimer=setTimeout(()=>{const eyes=[this.svg()?.getElementById('eye-left'),this.svg()?.getElementById('eye-right')].filter(Boolean);eyes.forEach(e=>e.animate([{transform:'scaleY(1)'},{transform:'scaleY(.08)'},{transform:'scaleY(1)'}],{duration:180}));this.scheduleBlink();},3000+Math.random()*3000);}
+ talking(on){clearInterval(this.mouthTimer);const closed=this.svg()?.getElementById('mouth-closed'),small=this.svg()?.getElementById('mouth-open-small'),large=this.svg()?.getElementById('mouth-open-large');if(!on){if(closed)closed.style.opacity=1;if(small)small.style.opacity=0;if(large)large.style.opacity=0;return;}let i=0;this.mouthTimer=setInterval(()=>{const step=i++%4;if(closed)closed.style.opacity=step===0?1:0;if(small)small.style.opacity=step===1||step===3?1:0;if(large)large.style.opacity=step===2?1:0;},145);}
+ reactAt(x){const svg=this.svg();const target=x>.72?'tail':'head';svg?.getElementById(target)?.animate(target==='tail'?[{transform:'rotate(0)'},{transform:'rotate(30deg)'},{transform:'rotate(-18deg)'},{transform:'rotate(0)'}]:[{transform:'translateY(0)'},{transform:'translateY(-8px)'},{transform:'translateY(0)'}],{duration:650,easing:'ease-out'});}
+}

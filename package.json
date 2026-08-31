@@ -1,0 +1,1 @@
+{"name":"nyawan","private":true,"type":"module","scripts":{"test":"node --test","check":"node --check src/app.js && node --check src/conversation-engine.js","serve":"python -m http.server 8080"}}
